@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlavorFusion Recipes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Custom animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-up {
+            animation: slideUp 0.3s ease-out;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 10px;
+        }
+        .close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        /* Additional styles for details */
+        .recipe-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .recipe-details p {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-orange-400 to-red-500 text-white p-4 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-3xl font-bold"><i class="fas fa-utensils"></i> FlavorFusion Recipes</h1>
+            <nav>
+                <button class="mx-2 px-4 py-2 bg-red-600 hover:bg-red-700 rounded" onclick="showCategory('all')">All</button>
+                <button class="mx-2 px-4 py-2 bg-red-600 hover:bg-red-700 rounded" onclick="showCategory('breakfast')">Breakfast</button>
+                <button class="mx-2 px-4 py-2 bg-red-600 hover:bg-red-700 rounded" onclick="showCategory('lunch')">Lunch</button>
+                <button class="mx-2 px-4 py-2 bg-red-600 hover:bg-red-700 rounded" onclick="showCategory('dinner')">Dinner</button>
+                <button class="mx-2 px-4 py-2 bg-red-600 hover:bg-red-700 rounded" onclick="showCategory('dessert')">Dessert</button>
+                <button class="mx-2 px-4 py-2 bg-red-600 hover:bg-red-700 rounded" onclick="showCategory('special')">Specials</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Search Bar -->
+    <section class="py-4 bg-white shadow">
+        <div class="container mx-auto">
+            <input type="text" id="searchInput" placeholder="Search recipes..." class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+        </div>
+    </section>
+
+    <!-- Featured Recipes -->
+    <section class="container mx-auto py-8">
+        <h2 class="text-2xl font-bold mb-6 text-center text-gray-800">Featured Recipes</h2>
+        <div id="recipeContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Recipes will be populated here -->
+        </div>
+    </section>
+
+    <!-- Footer for credits -->
+    <footer class="bg-gray-800 text-white py-6 mt-8">
+        <div class="container mx-auto text-center">
+            <p>© 2023 FlavorFusion Recipes. All rights reserved. Special thanks to creators like Omar Salhen for inspiring unique recipes.</p>
+        </div>
+    </footer>
+
+    <!-- Modal for full recipe -->
+    <div id="recipeModal" class="modal">
+        <div class="modal-content slide-up">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modalContent" class="recipe-details"></div>
+        </div>
+    </div>
+
+    <script>
+        // Recipe data with more details
+        const recipes = [
+            {
+                id: 1,
+                title: "Fluffy Pancakes with Maple Syrup",
+                category: "breakfast",
+                prepTime: "10 mins",
+                cookTime: "15 mins",
+                servings: "4",
+                description: "Start your day with these light, fluffy pancakes drizzled with pure maple syrup and fresh berries for a perfect breakfast treat.",
+                image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/af8d4ea5-acc3-476f-aba7-23eb9bba6950.png",
+                ingredients: ["1 cup all-purpose flour", "2 tablespoons granulated sugar", "1 tablespoon baking powder", "1 cup milk", "1 large egg", "2 tablespoons melted butter", "1/2 teaspoon vanilla extract", "Maple syrup for serving", "Fresh berries for garnish"],
+                instructions: "In a large bowl, whisk together the flour, sugar, and baking powder. In another bowl, mix the milk, egg, melted butter, and vanilla extract. Combine the wet and dry ingredients until just mixed – don't overmix for fluffy pancakes. Heat a non-stick skillet over medium heat. Pour 1/4 cup of batter onto the skillet for each pancake. Cook until bubbles form on the surface and the edges look set, about 2-3 minutes. Flip and cook for another 1-2 minutes until golden brown. Serve hot with maple syrup and fresh berries."
+            },
+            {
+                id: 2,
+                title: "Grilled Chicken Caesar Salad",
+                category: "lunch",
+                prepTime: "15 mins",
+                cookTime: "10 mins",
+                servings: "2",
+                description: "A classic Caesar salad elevated with juicy grilled chicken, crisp romaine lettuce, and homemade dressing for a refreshing light lunch.",
+                image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e1c65d49-18ff-40e2-b616-f8678ed3e768.png",
+                ingredients: ["2 boneless skinless chicken breasts", "4 cups romaine lettuce, chopped", "1/2 cup Caesar dressing", "1/4 cup grated Parmesan cheese", "1 cup croutons", "1 tablespoon olive oil", "Salt and pepper to taste", "Lemon wedges for serving"],
+                instructions: "Preheat grill to medium-high heat. Season chicken breasts with salt, pepper, and olive oil. Grill for 5-6 minutes per side until cooked through and internal temperature reaches 165°F (74°C). Let rest for 5 minutes, then slice. In a large bowl, toss romaine lettuce with Caesar dressing. Add sliced chicken, Parmesan cheese, and croutons. Toss gently to combine. Serve immediately with lemon wedges on the side."
+            },
+            {
+                id: 3,
+                title: "Classic Spaghetti Bolognese",
+                category: "dinner",
+                prepTime: "20 mins",
+                cookTime: "45 mins",
+                servings: "6",
+                description: "Authentic Italian pasta dish featuring rich meat sauce simmered with tomatoes, herbs, and served over al dente spaghetti.",
+                image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/56ce1581-9354-4c2c-b285-0831ed0c5094.png",
+                ingredients: ["1 lb ground beef", "1 lb spaghetti pasta", "1 onion, chopped", "3 cloves garlic, minced", "1 can (28 oz) crushed tomatoes", "2 tablespoons tomato paste", "1 cup beef broth", "1 teaspoon dried oregano", "1 teaspoon dried basil", "Salt and pepper to taste", "Parmesan cheese for serving"],
+                instructions: "In a large pot, cook ground beef over medium heat until browned, about 5-7 minutes. Add onion and garlic; cook until softened, about 3 minutes. Stir in crushed tomatoes, tomato paste, beef broth, oregano, basil, salt, and pepper. Simmer for 30 minutes, stirring occasionally. Meanwhile, cook spaghetti according to package instructions until al dente. Drain and toss with the meat sauce. Serve hot with grated Parmesan cheese."
+            },
+            {
+                id: 4,
+                title: "Chewy Chocolate Chip Cookies",
+                category: "dessert",
+                prepTime: "10 mins",
+                cookTime: "12 mins",
+                servings: "24",
+                description: "Soft, chewy cookies loaded with chocolate chips, perfect for satisfying sweet cravings with a warm, gooey center.",
+                image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c0854a53-7895-4358-afcd-364ef7e08d6c.png",
+                ingredients: ["2 1/4 cups all-purpose flour", "1 teaspoon baking soda", "1/2 teaspoon salt", "1 cup unsalted butter, softened", "3/4 cup granulated sugar", "3/4 cup brown sugar", "2 large eggs", "2 teaspoons vanilla extract", "2 cups semi-sweet chocolate chips"],
+                instructions: "Preheat oven to 375°F (190°C). In a bowl, whisk flour, baking soda, and salt. In another large bowl, cream butter and sugars until light and fluffy. Beat in eggs one at a time, then vanilla extract. Gradually add flour mixture until combined. Fold in chocolate chips. Drop rounded tablespoons of dough onto ungreased baking sheets. Bake for 9-11 minutes until edges are golden but centers are still soft. Cool on baking sheet for 5 minutes before transferring to a wire rack."
+            },
+            {
+                id: 5,
+                title: "Omar Salhen's Honey-Sugar Samsa",
+                category: "special",
+                prepTime: "30 mins",
+                cookTime: "20 mins",
+                servings: "8",
+                description: "A delightful twist by Omar Salhen on the traditional samsa (also known as samosa), featuring a sweet filling of sugar and honey for a perfect balance of sweetness and crunch.",
+                image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/7b4c3b32-af69-4a01-848c-dd5a7b1032ab.png",
+                ingredients: ["8 phyllo pastry sheets or puff pastry", "1 cup ground almonds or walnuts", "1/2 cup granulated sugar", "1/4 cup honey", "1/2 teaspoon cinnamon", "1/4 cup melted butter", "1 egg yolk for brushing", "Powdered sugar for dusting"],
+                instructions: "Preheat oven to 375°F (190°C). In a bowl, mix ground almonds or walnuts with granulated sugar, cinnamon, and honey until well combined. Cut each phyllo sheet into 3 equal strips. Brush with melted butter. Place a small spoonful of the honey-sugar mixture at the end of each strip. Fold the pastry over the filling to form a triangle, continuing to fold until the strip is used up. Place on a baking sheet lined with parchment paper. Brush the tops with beaten egg yolk. Bake for 15-18 minutes until golden and crispy. Cool slightly, dust with powdered sugar, and serve warm."
+            }
+        ];
+
+        let filteredRecipes = recipes;
+
+        // Display recipes with more details
+        function displayRecipes(recipesToShow) {
+            const container = document.getElementById('recipeContainer');
+            container.innerHTML = '';
+            recipesToShow.forEach(recipe => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-lg shadow-lg overflow-hidden recipe-card fade-in cursor-pointer';
+                card.innerHTML = `
+                    <img src="${recipe.image}" alt="${recipe.image.split('?text=')[1]?.replace(/\+/g, ' ')}" class="w-full h-48 object-cover" onerror="this.src='https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e4b0027b-f26a-412b-a7bd-8d392b4a63f6.png'">
+                    <div class="p-4">
+                        <h3 class="text-xl font-bold text-gray-800">${recipe.title}</h3>
+                        <p class="text-gray-600">Category: ${recipe.category}</p>
+                        <p class="text-sm text-gray-500">Prep: ${recipe.prepTime} | Cook: ${recipe.cookTime} | Serves: ${recipe.servings}</p>
+                        <p class="text-gray-700 mt-2">${recipe.description.slice(0, 100)}...</p>
+                    </div>
+                `;
+                card.onclick = () => showModal(recipe);
+                container.appendChild(card);
+            });
+        }
+
+        // Show modal
+        function showModal(recipe) {
+            const modal = document.getElementById('recipeModal');
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `
+                <h2 class="text-2xl font-bold mb-4">${recipe.title}</h2>
+                <img src="${recipe.image}" alt="${recipe.image.split('?text=')[1]?.replace(/\+/g, ' ')}" class="w-full h-64 object-cover mb-4 rounded" onerror="this.src='https://placehold.co/400x300/E0E0E0/000?text=Recipe+Image'">
+                <p class="text-lg font-semibold mb-2">Description:</p>
+                <p class="mb-4">${recipe.description}</p>
+                <p class="font-semibold">Prep Time: ${recipe.prepTime} | Cook Time: ${recipe.cookTime} | Servings: ${recipe.servings}</p>
+                <h3 class="text-lg font-semibold mb-2 mt-4">Ingredients:</h3>
+                <ul class="list-disc pl-5 mb-4">
+                    ${recipe.ingredients.map(ing => `<li>${ing}</li>`).join('')}
+                </ul>
+                <h3 class="text-lg font-semibold mb-2">Instructions:</h3>
+                <p>${recipe.instructions}</p>
+            `;
+            modal.style.display = 'block';
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('recipeModal').style.display = 'none';
+        }
+
+        // Filter by category
+        function showCategory(category) {
+            if (category === 'all') {
+                filteredRecipes = recipes;
+            } else {
+                filteredRecipes = recipes.filter(r => r.category === category);
+            }
+            displayRecipes(filteredRecipes);
+        }
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            const searched = filteredRecipes.filter(recipe =>
+                recipe.title.toLowerCase().includes(query) ||
+                recipe.ingredients.some(ing => ing.toLowerCase().includes(query)) ||
+                recipe.description.toLowerCase().includes(query)
+            );
+            displayRecipes(searched);
+        });
+
+        // Initial display
+        displayRecipes(recipes);
+    </script>
+</body>
+</html>
+</content>
+</create_file>
+```
